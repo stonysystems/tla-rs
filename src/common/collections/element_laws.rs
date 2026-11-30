@@ -16,6 +16,9 @@ verus! {
 
 /// `T::clone` returns a value equal to the original (vstd's `obeys_clone_eq`
 /// on newer vstd releases, stated here so older releases can use it too).
+/// It speaks of `clone`'s postcondition, which vstd treats as prophetic
+/// (verus-lang/verus#3510).
+#[verifier::prophetic]
 pub open spec fn clone_is_eq<T: Clone>() -> bool {
     forall |a: T, b: T| #[trigger] vstd::pervasive::cloned(a, b) ==> a == b
 }
