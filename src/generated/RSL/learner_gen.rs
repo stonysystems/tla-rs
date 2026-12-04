@@ -2,9 +2,9 @@
 // DO NOT EDIT MANUALLY
 
 use crate::common::collections::hashsets::*;
+use crate::common::collections::hashsets::clone_hashset;
 use crate::common::collections::sets::*;
 use crate::common::collections::vecs::*;
-use crate::common::collections::hashsets::clone_hashset;
 use crate::common::native::io_s::{AbstractEndPoint, EndPoint};
 use crate::generated::RSL::types_gen::*;
 use crate::protocol::RSL::learner::*;
@@ -116,7 +116,12 @@ ensures
             COperationNumberIsValid(i) && m2@[i].valid()
         by {
             if i == k { assert(m2@[i] == v); }
-            else { assert(old_m@.contains_key(i)); assert(m2@[i] == old_m@[i]); }
+            else {
+                assert(old_m@.contains_key(i));
+                assert(COperationNumberIsValid(i));
+                assert(old_m@[i].valid());
+                assert(m2@[i] == old_m@[i]);
+            }
         }
         assert(clearnerstate_is_valid(m2));
     }
@@ -166,8 +171,12 @@ ensures
         assert forall |i: COperationNumber| #![auto] m2@.contains_key(i) implies
             COperationNumberIsValid(i) && m2@[i].valid()
         by {
-            assert(old_m@.contains_key(i)); assert(m2@[i] == old_m@[i]);
+            assert(old_m@.contains_key(i));
+            assert(COperationNumberIsValid(i));
+            assert(old_m@[i].valid());
+            assert(m2@[i] == old_m@[i]);
         }
+        assert(clearnerstate_is_valid(m2));
     }
 }
 

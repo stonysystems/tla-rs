@@ -1879,7 +1879,16 @@ impl Transpiler {
             output.push_str("            COperationNumberIsValid(i) && m2@[i].valid()\n");
             output.push_str("        by {\n");
             output.push_str("            if i == k { assert(m2@[i] == v); }\n");
-            output.push_str("            else { assert(old_m@.contains_key(i)); assert(m2@[i] == old_m@[i]); }\n");
+            // Instantiate old_m's validity at i explicitly. The validity
+            // predicate's quantifier is triggered by `COperationNumberIsValid(i)`,
+            // so assert that on its own first: inside a conjunction rolling
+            // Verus 0.2026.12.03 never fires the quantifier.
+            output.push_str("            else {\n");
+            output.push_str("                assert(old_m@.contains_key(i));\n");
+            output.push_str("                assert(COperationNumberIsValid(i));\n");
+            output.push_str("                assert(old_m@[i].valid());\n");
+            output.push_str("                assert(m2@[i] == old_m@[i]);\n");
+            output.push_str("            }\n");
             output.push_str("        }\n");
             output.push_str(&format!("        assert({}_is_valid(m2));\n", prefix));
             output.push_str("    }\n");
@@ -1947,10 +1956,14 @@ impl Transpiler {
             output.push_str("        assert forall |i: COperationNumber| #![auto] m2@.contains_key(i) implies\n");
             output.push_str("            COperationNumberIsValid(i) && m2@[i].valid()\n");
             output.push_str("        by {\n");
-            output.push_str(
-                "            assert(old_m@.contains_key(i)); assert(m2@[i] == old_m@[i]);\n",
-            );
+            // As in the insert lemma: instantiate old_m's validity at i
+            // explicitly and state the postcondition outright.
+            output.push_str("            assert(old_m@.contains_key(i));\n");
+            output.push_str("            assert(COperationNumberIsValid(i));\n");
+            output.push_str("            assert(old_m@[i].valid());\n");
+            output.push_str("            assert(m2@[i] == old_m@[i]);\n");
             output.push_str("        }\n");
+            output.push_str(&format!("        assert({}_is_valid(m2));\n", prefix));
             output.push_str("    }\n");
             output.push_str("}\n\n");
 
